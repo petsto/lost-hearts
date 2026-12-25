@@ -15,7 +15,9 @@
   <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white">
 </p>
 
-<!-- play -->
+<p align="center">
+  <a href="https://lost-hearts.vercel.app/"><img alt="Play in your browser" src="https://img.shields.io/badge/%E2%96%B6%20PLAY%20IN%20YOUR%20BROWSER-lost--hearts.vercel.app-c92fa0?style=for-the-badge&labelColor=23202a"></a>
+</p>
 
 ## It started with a drawing
 
