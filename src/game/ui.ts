@@ -1,6 +1,7 @@
 import { drawFace, drawHeartling, type FaceStyle, type Mood } from '../art/face'
 import { makeRng } from '../core/math'
 import { getLang, type L, onLangChange, setLang, t } from '../core/i18n'
+import { fullscreenKind, isFullscreen, onFullscreenChange, toggleFullscreen } from '../core/fullscreen'
 import type { Audio } from '../core/audio'
 import type { Input } from '../core/input'
 import type { Pad } from '../core/pad'
@@ -38,6 +39,9 @@ export const ICON = {
   book: svg('<path fill="#8fd0ef" d="M16 7C12 4 7 4 3 5v21c4-1 9-1 13 2 4-3 9-3 13-2V5c-4-1-9-1-13 2z"/><path d="M16 7v21"/>'),
   sound: svg('<path fill="#b7de8c" d="M4 12h6l8-7v22l-8-7H4z"/><path d="M22 11c3 3 3 7 0 10M26 7c5 5 5 13 0 18"/>'),
   mute: svg('<path fill="#ddd" d="M4 12h6l8-7v22l-8-7H4z"/><path d="M22 12l7 8M29 12l-7 8"/>'),
+  full: svg('<path d="M4 12V4h8M20 4h8v8M28 20v8h-8M12 28H4v-8"/>'),
+  unfull: svg('<path d="M12 4v8H4M28 12h-8V4M20 28v-8h8M4 20h8v8"/>'),
+  share: svg('<path d="M11 12H7v16h18V12h-4M16 20V3M11 8l5-5 5 5"/>'),
   rocket: svg('<path fill="#f0668d" d="M16 3c6 5 7 12 5 19H11C9 15 10 8 16 3z"/><path fill="#ffd21f" d="M12 23l1 6 3-3 3 3 1-6"/><circle cx="16" cy="13" r="2.500" fill="#fff"/>'),
   close: svg('<path d="M7 7l18 18M25 7L7 25"/>'),
   retry: svg('<path d="M26 16a10 10 0 1 1-3-7M24 3v7h-7"/>'),
@@ -67,6 +71,10 @@ const TXT = {
   leave: { en: 'Fly away', bg: 'Отлитаме' },
   quit: { en: 'Stop the game', bg: 'Спри играта' },
   sound: { en: 'Sound', bg: 'Звук' },
+  full: { en: 'Full screen', bg: 'Цял екран' },
+  unfull: { en: 'Leave full screen', bg: 'Изход от цял екран' },
+  fullShare: { en: 'Tap Share in your browser', bg: 'Натисни „Споделяне“ в браузъра' },
+  fullAdd: { en: 'Choose “Add to Home Screen”, then open the game from there.', bg: 'Избери „Добавяне към началния екран“ и отвори играта оттам.' },
   notYet: { en: 'Not visited yet', bg: 'Още не си била тук' },
 } satisfies Record<string, L>
 
@@ -250,6 +258,7 @@ export class UI {
     this.buildTouch()
     onLangChange(() => this.refresh())
     onLangChange(() => this.drawControls())
+    onFullscreenChange(() => this.root.querySelectorAll<HTMLButtonElement>('.full').forEach((b) => this.drawFull(b)))
     input.onDevice(() => {
       this.drawControls()
       if (input.device !== 'pad') this.layers.at(-1)?.close?.()
@@ -286,6 +295,7 @@ export class UI {
         this.audio.play('collect')
         this.refresh()
       }),
+      ...this.fullButton(),
       this.langButton(),
     )
     this.bar.querySelector('button')?.remove()
@@ -307,6 +317,36 @@ export class UI {
       fn()
     }
     return b
+  }
+  /** The full screen switch, or nothing where it would not help. */
+  private fullButton() {
+    if (fullscreenKind === 'none') return []
+    const b = this.button('full', TXT.full, () => (fullscreenKind === 'tip' ? this.fullTip() : void toggleFullscreen()))
+    b.type = 'button'
+    b.classList.add('full')
+    this.drawFull(b)
+    return [b]
+  }
+  private drawFull(b: HTMLButtonElement) {
+    const on = isFullscreen()
+    b.innerHTML = ICON[on ? 'unfull' : 'full']
+    b.title = t(on ? TXT.unfull : TXT.full)
+    b.setAttribute('aria-label', b.title)
+  }
+  /** iPhones only fill the screen when the game is opened from the home screen. */
+  private fullTip() {
+    const veil = el('div', 'veil')
+    const card = el('div', 'panel card', `<h2>${esc(t(TXT.full))}</h2><p>${ICON.share} ${esc(t(TXT.fullShare))}</p><p>${esc(t(TXT.fullAdd))}</p>`)
+    const ok = el('button', 'big main', esc(t(TXT.done)))
+    card.append(ok)
+    veil.append(card)
+    const close = this.open(veil)
+    const end = () => {
+      off()
+      close()
+    }
+    ok.onclick = end
+    const off = this.keys((c) => ['Space', 'Enter', 'KeyE', 'Escape'].includes(c) && end())
   }
   private langButton() {
     const b = el('button', 'ib lang', getLang() === 'en' ? 'БГ' : 'EN')
@@ -718,6 +758,7 @@ export class UI {
           }
           langs.append(b)
         }
+        langs.append(...this.fullButton())
         let n = 0
         const title = t(TXT.title).split(' ').map((w) => `<i>${[...w].map((c) => `<span class="c${n % 3}" style="--i:${n++}">${c}</span>`).join('')}</i>`).join(' ')
         wrap.append(el('div', 'logo', `<h1>${title}</h1><p>${esc(t(TXT.tagline))}</p>`))

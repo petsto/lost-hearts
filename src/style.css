@@ -151,3 +151,5 @@ kbd { display: inline-block; min-width: 1.9em; padding: .05em .5em; margin-right
   .spot b { max-width: 5.2em; } .title .huge { font-size: 23px; } .credits { gap: 14px; } .polaroid img { height: 46vh; }
   .counters { top: 56px; } .quest { top: 108px; } .gamebar .card { flex-wrap: wrap; justify-content: center; } .gamebar em { flex-basis: 100%; text-align: center; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+@media (max-width: 360px) { .buttons { gap: 5px; } .ib { padding: 0 5px; } }
+@media (max-width: 420px) { .langs { gap: 8px; } .langs .big { padding: 7px 12px; font-size: 18px; } }
