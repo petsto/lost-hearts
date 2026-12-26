@@ -74,7 +74,7 @@ Then open <http://localhost:5178>.
 | Drag the mouse | Right stick | Look around | Look around |
 | `Esc` | Menu ≡ | | Stop a mini game |
 
-Touch screens get a stick and buttons. For an Xbox controller, connect it by Bluetooth or USB and press any button. In menus, the stick chooses, A is OK and B goes back.
+Touch screens get a stick and buttons. The corners button, on the title screen and at the top right, fills the whole screen; on an iPhone it shows how to add the game to the home screen instead. For an Xbox controller, connect it by Bluetooth or USB and press any button. In menus, the stick chooses, A is OK and B goes back.
 
 ## Commands
 
